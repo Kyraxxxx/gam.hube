@@ -2,7 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
-const PORT = process.env.PORT || 8765;
+const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
 const DATA_FILE = path.join(ROOT, "data.json");
 const ADMIN_KEY = process.env.ADMIN_KEY || "6742";
@@ -148,4 +148,4 @@ const server = http.createServer(async (req, res) => {
   });
 });
 
-server.listen(PORT, () => console.log(`gam.hube -> http://localhost:${PORT}`));
+server.listen(PORT, "0.0.0.0", () => console.log(`gam.hube -> http://0.0.0.0:${PORT}`));
