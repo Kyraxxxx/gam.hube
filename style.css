@@ -34,6 +34,9 @@ body {
 a { color: var(--acc); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
+.hidden { display: none !important; }
+.login-emblem.bad svg { display: block; margin: 0 auto 4px; }
+
 /* ============ navbar ============ */
 .navbar {
   background: #171a21;

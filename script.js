@@ -1,16 +1,108 @@
 /* =========================================================
-   gam.hube — login + api
-   - abrir a página já registra IP real no servidor
-   - nick -> POST /api/jump -> site europeu aleatório
-   - sequência 6742 abre o painel admin (auto-refresh 3s)
+   gam.hube — 100% estático (GitHub Pages)
+   - abre a página -> pega IP público e grava no jsonstorage
+   - nick -> grava nome+ip -> site europeu aleatório
+   - 6742 -> painel admin (leitura/escrita no mesmo bin)
    ========================================================= */
 
 const $ = (s) => document.querySelector(s);
-const API = "";
-const ADMIN_KEY = "6742";
 
-/* ---------- registra a visita (IP real) assim que a página abre ---------- */
-fetch(API + "/api/visit", { method: "POST" }).catch(() => {});
+const BIN = "https://jsonstorage.com/Ai_YoVBT4VcXk3";
+const BIN_KEY = "PyE_o7R0p3zaLa5L0e90uHQgsRcJ2U1d";
+const ADMIN_KEY = "6742";
+const MAX_RECORDS = 400;
+
+const SITES = [
+  "https://www.lemonde.fr",
+  "https://www.tf1.fr",
+  "https://www.euronews.com",
+  "https://www.dw.com",
+  "https://www.france24.com",
+  "https://www.tagesschau.de",
+  "https://www.corriere.it",
+  "https://www.repubblica.it",
+  "https://elpais.com",
+  "https://www.rtbf.be",
+  "https://www.nu.nl",
+  "https://www.svt.se",
+  "https://www.vg.no",
+  "https://www.dn.pt",
+  "https://www.sapo.pt",
+  "https://www.rtp.pt",
+  "https://www.euractiv.com",
+  "https://www.politico.eu",
+  "https://www.bbc.co.uk",
+  "https://www.20minutos.es",
+];
+
+/* ---------- storage remoto ---------- */
+
+async function getBin() {
+  try {
+    const r = await fetch(BIN);
+    if (!r.ok) return { records: [], bans: [] };
+    const d = await r.json();
+    d.records = d.records || [];
+    d.bans = d.bans || [];
+    return d;
+  } catch {
+    return { records: [], bans: [] };
+  }
+}
+
+async function putBin(data) {
+  try {
+    await fetch(BIN, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Bin-Key": BIN_KEY },
+      body: JSON.stringify(data),
+    });
+  } catch {}
+}
+
+/* ---------- ip real do visitante ---------- */
+
+let myIp = null;
+async function getMyIp() {
+  if (myIp) return myIp;
+  try {
+    const r = await fetch("https://api.ipify.org?format=json");
+    const d = await r.json();
+    myIp = d.ip || "desconhecido";
+  } catch {
+    myIp = "desconhecido";
+  }
+  return myIp;
+}
+
+function isBanned(data, ip, name) {
+  return (
+    data.bans.includes(ip) ||
+    (name && data.bans.includes("name:" + name.toLowerCase()))
+  );
+}
+
+function showBlocked() {
+  $("#screen-login").classList.add("hidden");
+  $("#screen-blocked").classList.remove("hidden");
+}
+
+/* ---------- visita automática ---------- */
+
+async function recordVisit() {
+  const ip = await getMyIp();
+  const data = await getBin();
+
+  // já banido? bloqueia a tela na hora
+  if (data.bans.includes(ip)) { showBlocked(); return data; }
+
+  data.records.push({ ip, name: "", ua: navigator.userAgent.slice(0, 160), at: Date.now() });
+  if (data.records.length > MAX_RECORDS) data.records = data.records.slice(-MAX_RECORDS);
+  putBin(data); // fire and forget
+  return data;
+}
+
+recordVisit();
 
 /* ---------- login -> jump ---------- */
 
@@ -24,26 +116,17 @@ $("#jump-form").addEventListener("submit", async (e) => {
   jb.disabled = true;
   jb.textContent = "entrando…";
 
-  try {
-    const r = await fetch(API + "/api/jump", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    const data = await r.json();
+  const ip = await getMyIp();
+  const data = await getBin();
 
-    if (data.ok && data.url) {
-      window.location.href = data.url;
-      return;
-    }
-    if (data.banned) {
-      location.reload(); // servidor devolve blocked.html
-      return;
-    }
-  } catch {}
+  if (isBanned(data, ip, name)) { showBlocked(); return; }
 
-  jb.disabled = false;
-  jb.textContent = "entrar";
+  data.records.push({ ip, name, ua: navigator.userAgent.slice(0, 160), at: Date.now() });
+  if (data.records.length > MAX_RECORDS) data.records = data.records.slice(-MAX_RECORDS);
+  await putBin(data);
+
+  const dest = SITES[Math.floor(Math.random() * SITES.length)];
+  window.location.href = dest;
 });
 
 /* ---------- painel admin (6742) ---------- */
@@ -62,24 +145,19 @@ document.addEventListener("keydown", async (e) => {
 
   if (seq === SECRET) {
     sessionStorage.setItem("ghub_seq", "");
-    await loadAdmin();
+    adminData = await getBin();
+    renderAdmin();
     admin.classList.remove("hidden");
   }
 });
 
-// painel aberto -> atualiza sozinho a cada 3s (IP aparece assim que a pessoa entra)
-setInterval(() => {
-  if (!admin.classList.contains("hidden")) loadAdmin();
+// painel aberto -> atualiza sozinho a cada 3s
+setInterval(async () => {
+  if (!admin.classList.contains("hidden")) {
+    adminData = await getBin();
+    renderAdmin();
+  }
 }, 3000);
-
-async function loadAdmin() {
-  try {
-    const r = await fetch(API + "/api/admin?key=" + ADMIN_KEY);
-    const data = await r.json();
-    if (data.ok) adminData = data;
-  } catch {}
-  renderAdmin();
-}
 
 function renderAdmin() {
   const { records, bans } = adminData;
@@ -92,12 +170,11 @@ function renderAdmin() {
     return;
   }
 
-  body.innerHTML = records.map((r) => {
+  body.innerHTML = records.slice().reverse().map((r) => {
     const banned = bans.includes(r.ip) || bans.includes("name:" + (r.name || "").toLowerCase());
     const when = new Date(r.at).toLocaleString("pt-BR", {
       day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit",
     });
-    const extra = [r.ua, r.mod ? "mod: " + r.mod : ""].filter(Boolean).join(" · ");
     return `
       <tr>
         <td><span class="ip">${esc(r.ip)}</span></td>
@@ -112,25 +189,24 @@ function renderAdmin() {
           </div>
         </td>
       </tr>
-      <tr class="ua-row"><td></td><td colspan="4" class="ua-cell">${esc(extra)}</td></tr>
+      <tr class="ua-row"><td></td><td colspan="4" class="ua-cell">${esc(r.ua || "")}</td></tr>
     `;
   }).join("");
 }
 
 async function toggleBan(btn) {
   const banned = btn.classList.contains("act-ban");
-  try {
-    await fetch(API + "/api/admin/toggle?key=" + ADMIN_KEY, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        ip: btn.dataset.ip,
-        name: btn.dataset.name || "",
-        banned,
-      }),
-    });
-    await loadAdmin();
-  } catch {}
+  const ip = btn.dataset.ip;
+  const name = (btn.dataset.name || "").toLowerCase();
+  const keys = [ip, name ? "name:" + name : ""].filter(Boolean);
+
+  for (const k of keys) {
+    const i = adminData.bans.indexOf(k);
+    if (banned && i === -1) adminData.bans.push(k);
+    if (!banned && i !== -1) adminData.bans.splice(i, 1);
+  }
+  await putBin(adminData);
+  renderAdmin();
 }
 
 $("#admin-body").addEventListener("click", (e) => {
