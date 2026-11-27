@@ -1,0 +1,250 @@
+/* ============ base — flat, denso, estilo Steam ============ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #171a21;
+  --panel: #1b2838;
+  --panel-2: #2a475e;
+  --line: #2a475e;
+  --line-soft: #1e2d3d;
+  --text: #c7d5e0;
+  --dim: #8f98a0;
+  --faint: #67707b;
+  --acc: #66c0f4;
+  --acc-strong: #1a9fff;
+  --acc-dark: #1a6fb5;
+  --bad: #f26d6d;
+  --ok: #5ba32b;
+}
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+a { color: var(--acc); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ============ navbar ============ */
+.navbar {
+  background: #171a21;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px;
+  height: 52px;
+}
+
+.brand {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #fff;
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+.brand-acc { color: var(--acc); }
+.brand:hover { text-decoration: none; }
+
+.nav-links { display: flex; gap: 2px; margin-left: auto; }
+.nav-links a {
+  color: var(--dim);
+  font-size: 0.82rem;
+  padding: 8px 10px;
+  border-radius: 3px;
+}
+.nav-links a:hover { color: #fff; background: rgba(255,255,255,0.05); text-decoration: none; }
+.nav-links a.active { color: #fff; background: var(--panel-2); }
+
+/* ============ login ============ */
+.login-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 44px 38px 36px;
+  text-align: center;
+  animation: in 0.18s ease-out both;
+}
+
+@keyframes in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.login-emblem { margin-bottom: 16px; }
+.login-emblem.bad svg { display: block; margin: 0 auto; }
+
+h1 {
+  font-size: 1.7rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  margin-bottom: 28px;
+}
+.acc { color: var(--acc); }
+
+#jump-form { display: flex; flex-direction: column; gap: 10px; }
+
+#name-input {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.12s;
+}
+#name-input:focus { border-color: var(--acc-strong); }
+#name-input::placeholder { color: var(--faint); }
+
+#jump-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  background: var(--acc-strong);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+#jump-btn:hover { background: var(--acc); }
+#jump-btn:active { background: var(--acc-dark); }
+#jump-btn:disabled { background: var(--panel-2); cursor: wait; }
+
+.blocked-sub { color: var(--dim); margin-top: 14px; font-size: 0.85rem; }
+
+/* ============ footer ============ */
+.footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 18px 20px;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--faint);
+}
+
+/* ============ botões ghost ============ */
+.ghost {
+  padding: 6px 13px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--dim);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.ghost:hover { color: #fff; border-color: var(--acc); }
+
+/* ============ admin ============ */
+.admin {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0,0,0,0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fade 0.12s ease both;
+}
+.admin.hidden { display: none; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.admin-box {
+  width: 100%;
+  max-width: 820px;
+  max-height: 82vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 22px 24px;
+}
+
+.admin-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.admin-head h2 { font-size: 1.05rem; font-weight: 700; color: #fff; }
+.admin-head .sub { font-size: 0.76rem; color: var(--dim); margin-top: 3px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+
+th {
+  text-align: left;
+  font-size: 0.64rem;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--faint);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle;
+}
+tr.empty td { text-align: center; color: var(--dim); padding: 28px; }
+.ua-row td { padding-top: 0; }
+
+.ip { font-family: Consolas, "Cascadia Code", monospace; font-size: 0.76rem; color: var(--acc); }
+.dim { color: var(--dim); font-size: 0.76rem; }
+.ua-cell { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 0.7rem; }
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+.badge.on  { background: rgba(91,163,43,0.18); color: var(--ok); }
+.badge.off { background: rgba(242,109,109,0.15); color: var(--bad); }
+
+.row-actions { display: flex; gap: 5px; justify-content: flex-end; }
+
+.act {
+  border: none;
+  padding: 5px 11px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.act-ban   { background: rgba(242,109,109,0.15); color: var(--bad); }
+.act-ban:hover   { background: rgba(242,109,109,0.28); }
+.act-allow { background: rgba(91,163,43,0.15);  color: var(--ok); }
+.act-allow:hover { background: rgba(91,163,43,0.28); }
+
+/* ============ responsivo ============ */
+@media (max-width: 560px) {
+  .nav-links { display: none; }
+  .login-card { padding: 36px 24px 30px; }
+  .ua-cell { display: none; }
+}
